@@ -1,0 +1,22 @@
+# 所有可調的設定都在這裡；程式裡不寫死球季、參數範圍或隨機種子。
+league: E0
+url: "https://www.football-data.co.uk/mmz4281/{code}/{league}.csv"
+
+# 球季以起始年表示：2022 = 2022/23 球季。頭尾都包含。
+split:
+  warmup: [1993, 2004]   # 只讓 Elo 評分收斂
+  train: [2005, 2015]    # 擬合平局模型
+  val: [2016, 2018]      # 挑 K、HFA、alpha
+  buffer: [2019, 2021]   # 只更新評分、不調參；另作補充分析（outputs/covid）
+  test: [2022, 2024]     # 參數凍結後才評估
+
+grid:
+  k: [4, 6, 8, 10, 12, 15, 20, 30]
+  hfa: [40, 60, 80, 100]   # 對成績幾乎沒影響，限制在合理範圍；更大範圍的搜尋紀錄在 verification/wide_search.csv
+  alpha: [0.0, 0.1, 0.2, 0.3]
+
+bootstrap:
+  reps: 2000
+  seed: 20261124
+
+calibration_bins: 10

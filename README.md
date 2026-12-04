@@ -1,0 +1,48 @@
+# 賠率比模型準嗎？
+
+比較英超的博彩賠率（去抽成後的隱含機率）與 Elo 模型，看誰預測賽果比較準。本專題為學術研究，不鼓勵、也不得以任何形式投注。
+
+結果請看 [outputs/summary.md](outputs/summary.md)，規格請看 [PRD.md](PRD.md)。
+
+## 重跑步驟
+
+需要 Python 3.12 與網路。在這個資料夾開啟終端機，依序執行。
+
+Windows：
+
+```bash
+py -3.12 -m venv .venv
+```
+
+```bash
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+```bash
+.venv\Scripts\python run_all.py
+```
+
+macOS／Linux 把 `py -3.12` 換成 `python3.12`，`.venv\Scripts\python` 換成 `.venv/bin/python`。
+
+跑完約需兩分鐘，結果寫入 `outputs/`。**核對方式**：`outputs/comparison.csv` 的數字應和繳交版完全相同。圖片會因電腦字型不同而略有差異，不影響數字。
+
+## 資料
+
+- 來源：[football-data.co.uk](https://www.football-data.co.uk/englandm.php) 英超 1993/94–2024/25 的 CSV。每個檔案的網址、下載日與 SHA-256 記在 `data/MANIFEST.csv`。
+- 程式會自動下載缺少的檔案。若內容和 MANIFEST 不符（例如網站改了舊檔），程式會停止，請改用繳交時附上的 `data/raw/`。
+- macOS 若下載時出現憑證錯誤，請先執行 Python 安裝資料夾裡的 `Install Certificates.command`。
+
+## 手算查證
+
+1. 用計算機填好 `verification/manual_odds.csv` 與 `verification/manual_elo.csv` 的空格。
+2. 執行 `.venv\Scripts\python verification\check_manual.py`，它只會回答一致或不一致。
+
+## 檔案
+
+| 位置 | 內容 |
+| --- | --- |
+| `config.yaml` | 球季切分、參數範圍、隨機種子 |
+| `src/` | 下載、讀檔、賠率換算、Elo、平局模型、評估、摘要 |
+| `tests/` | 資料洩漏的自動檢查，每次執行都會先跑 |
+| `verification/` | 手算表與程式審查紀錄 |
+| `outputs/` | 比較表、校準圖、一頁摘要；`covid/` 是緩衝期的補充分析 |

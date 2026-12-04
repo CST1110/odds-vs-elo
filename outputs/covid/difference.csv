@@ -1,0 +1,3 @@
+﻿metric,elo_minus_market,ci_low,ci_high
+log_loss,0.02154,0.00949,0.03431
+brier,0.01469,0.00669,0.02332

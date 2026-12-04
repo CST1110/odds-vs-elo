@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# 原始 CSV 是否能隨程式庫公開，網站條款沒有寫明；確認後再決定
+data/raw/
