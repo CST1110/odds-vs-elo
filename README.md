@@ -6,7 +6,7 @@
 
 ## 重跑步驟
 
-需要 Python 3.12 與網路。在這個資料夾開啟終端機，依序執行。
+需要 Python 3.12；安裝套件時需要網路。在這個資料夾開啟終端機，依序執行。
 
 Windows：
 
@@ -29,7 +29,7 @@ macOS／Linux 把 `py -3.12` 換成 `python3.12`，`.venv\Scripts\python` 換成
 ## 資料
 
 - 來源：[football-data.co.uk](https://www.football-data.co.uk/englandm.php) 英超 1993/94–2024/25 的 CSV。每個檔案的網址、下載日與 SHA-256 記在 `data/MANIFEST.csv`。
-- 程式會自動下載缺少的檔案。若內容和 MANIFEST 不符（例如網站改了舊檔），程式會停止，請改用繳交時附上的 `data/raw/`。
+- 原始 CSV 已放在 `data/raw/`，重跑時不需要再下載。缺少檔案時程式會自動下載；下載到的內容和 MANIFEST 不符（例如網站改了舊檔）就會停止。
 - macOS 若下載時出現憑證錯誤，請先執行 Python 安裝資料夾裡的 `Install Certificates.command`。
 
 ## 手算查證
@@ -44,5 +44,5 @@ macOS／Linux 把 `py -3.12` 換成 `python3.12`，`.venv\Scripts\python` 換成
 | `config.yaml` | 球季切分、參數範圍、隨機種子 |
 | `src/` | 下載、讀檔、賠率換算、Elo、平局模型、評估、摘要 |
 | `tests/` | 資料洩漏的自動檢查，每次執行都會先跑 |
-| `verification/` | 手算表與程式審查紀錄 |
+| `verification/` | 手算表、手算教學、對答案工具、程式審查紀錄 |
 | `outputs/` | 比較表、校準圖、一頁摘要；`covid/` 是緩衝期的補充分析 |

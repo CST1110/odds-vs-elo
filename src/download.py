@@ -51,7 +51,7 @@ def ensure_data(cfg):
         if old and old["sha256"] != digest:
             raise SystemExit(
                 f"停止：{path.name} 的內容和 data/MANIFEST.csv 記錄的不同。\n"
-                f"可能是網站更新了舊檔，或檔案被改過。請改用繳交時附上的 data/raw/ 原始檔。"
+                f"可能是網站更新了舊檔，或檔案被改過。請改用程式庫裡 data/raw/ 的原始檔。"
             )
         lines = body.splitlines()
         n = sum(1 for line in lines[1:] if line.strip(b", \r\n"))
