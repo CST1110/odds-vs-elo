@@ -44,7 +44,10 @@ def main():
     print("查證 1：隱含機率與去抽成（填到小數點後 4 位）")
     odds = {(m.home, m.away): m.odds["pre"] for m in load_matches(cfg, 2023) if m.season == 2023}
     for row in read("manual_odds.csv"):
-        label, real = f"{row['主隊']} vs {row['客隊']}", odds[row["主隊"], row["客隊"]]
+        label, real = f"{row['主隊']} vs {row['客隊']}", odds.get((row["主隊"], row["客隊"]))
+        if real is None:
+            print(f"  {label}：2023/24 季找不到這場比賽，請核對隊名")
+            continue
         if tuple(float(row[c]) for c in ("PSH", "PSD", "PSA")) != real:
             print(f"  {label}：表上的賠率和原始 CSV 不同，請先核對")
             continue
