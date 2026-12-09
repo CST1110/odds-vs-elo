@@ -4,6 +4,14 @@
 
 結果請看 [outputs/summary.md](outputs/summary.md)，規格請看 [PRD.md](PRD.md)。
 
+## 分析網站
+
+https://cst1110.github.io/odds-vs-elo/
+
+- **單場分析**：選主客隊、輸入三個賠率，看去抽成的市場機率和 Elo 模型機率；填入賽果可算 Brier 與 log loss。
+- **整季比較**：上傳 football-data.co.uk 的英超 CSV，比較市場和 Elo 的準確度；示範按鈕會重算出專題測試期的數字。
+- 網站在 `docs/`，所有計算都在瀏覽器裡。它用的評分與參數在 `docs/model.json`，由 `python make_site.py` 產生。
+
 ## 重跑步驟
 
 需要 Python 3.12；安裝套件時需要網路。在這個資料夾開啟終端機，依序執行。
