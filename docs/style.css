@@ -46,6 +46,7 @@ button.primary, button.ghost { font: inherit; border-radius: 8px; padding: 9px 1
 button.primary { background: var(--market); color: #fff; border: 1px solid var(--market); }
 button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 button:disabled { opacity: .5; cursor: wait; }
+@media (prefers-color-scheme: dark) { button.primary { color: #10151f; font-weight: 600; } }
 
 .probs { display: flex; flex-direction: column; gap: 14px; }
 .prob-row .name { font-size: .9rem; font-weight: 600; margin-bottom: 4px; }
