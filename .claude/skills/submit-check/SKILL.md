@@ -1,6 +1,6 @@
 ---
 name: submit-check
-description: 交作業前自檢。當使用者說「交作業」「要交作業了」「自檢」「檢查一下」「繳交前確認」「可以交了嗎」「重跑看看數字對不對」時使用。依序確認原始資料沒被改、洩漏檢查通過、重跑後數字和繳交版相同、沒有金鑰或個資進版控，最後列出繳交清單請使用者確認；任何一步異常立即停止並回報。
+description: 交作業前自檢。當使用者說「交作業」「要交作業了」「自檢」「檢查一下」「繳交前確認」「可以交了嗎」「重跑看看數字對不對」時使用。依序確認原始資料（英超與國家隊）沒被改、洩漏檢查通過、重跑後數字和網站模型檔都和繳交版相同、沒有金鑰或個資進版控，最後列出繳交清單請使用者確認；任何一步異常立即停止並回報。
 ---
 
 # 交作業前自檢（submit-check）
@@ -31,6 +31,7 @@ description: 交作業前自檢。當使用者說「交作業」「要交作業�
   ```
 
 - 有不一致、或檔案數不是 MANIFEST 的列數 → 停止，列出檔名。
+- 國家隊資料：`data/fifa/results.csv` 的 SHA-256 要和 `docs/fifa.json` 的 `source` 欄位裡記的相同；`git status --porcelain -- data/fifa` 要是空的。不同 → 停止回報。
 
 ## 第 2 步：資料洩漏檢查
 
@@ -45,6 +46,7 @@ description: 交作業前自檢。當使用者說「交作業」「要交作業�
   - 所有 `.csv`、`.md`、`.json` 都不能有變動。有變動 → 停止，用 `git diff -- <檔名>` 列出哪些數字不同。
   - `.png` 有變動可以接受（字型差異），列為 ⚠️ 讓使用者知道即可。
 - 從 `outputs/summary.md` 摘出結論句和 Elo 減市場的差距，一起回報。
+- 再執行 `PY make_site.py` 和 `PY make_fifa.py`，然後 `git status --porcelain -- docs`：`model.json`、`fifa.json` 有變動 → 停止，列出 `git diff --stat`（網站的數字和程式不一致）。
 
 ## 第 4 步：沒有金鑰或個資進版控
 
@@ -58,7 +60,7 @@ description: 交作業前自檢。當使用者說「交作業」「要交作業�
 ## 第 5 步：繳交清單
 
 - 用表格列出：檔名｜狀態（新增／修改／未追蹤）｜是否在版控中。範圍是 `git status --porcelain` 的所有項目。
-- 對照必備清單，標出**缺少**的項目：`PRD.md`、`README.md`、`CLAUDE.md`、`run_all.py`、`config.yaml`、`requirements.txt`、`src/`、`tests/`、`data/MANIFEST.csv`、`data/raw/`（32 檔）、`outputs/summary.md`、`outputs/comparison.csv`、`verification/code_review.md`、`.claude/skills/`、`docs/`（分析網站）、`make_site.py`。
+- 對照必備清單，標出**缺少**的項目：`PRD.md`、`README.md`、`CLAUDE.md`、`run_all.py`、`config.yaml`、`requirements.txt`、`src/`、`tests/`、`data/MANIFEST.csv`、`data/raw/`（32 檔）、`outputs/summary.md`、`outputs/comparison.csv`、`verification/code_review.md`、`.claude/skills/`、`docs/`（分析網站，含 `fifa.json`）、`make_site.py`、`make_fifa.py`、`data/fifa/results.csv`。
 - 最後問：「以上清單正確嗎？確認後再由你自己 commit／繳交。」
 - **不要自動 commit、push 或上傳。**
 
@@ -70,6 +72,6 @@ description: 交作業前自檢。當使用者說「交作業」「要交作業�
 | --- | --- |
 | 1 原始資料 | ✅／❌ |
 | 2 洩漏檢查 | ✅／❌ |
-| 3 重跑數字 | ✅／⚠️（只有圖片不同）／❌ |
+| 3 重跑數字（含網站模型檔） | ✅／⚠️（只有圖片不同）／❌ |
 | 4 金鑰與個資 | ✅／❌ |
 | 5 繳交清單 | 缺少項目，沒有就寫「無」 |
