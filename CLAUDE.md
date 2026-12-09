@@ -47,6 +47,7 @@ py -3.12 -m venv .venv
 | `verification/` | 手算表與教學、`check_manual.py`、獨立程式審查 `code_review.md` |
 | `outputs/` | 比較表、差距與信賴區間、抽成、校準圖、調參結果、凍結參數、一頁摘要 |
 | `docs/` | 分析網站（GitHub Pages：https://cst1110.github.io/odds-vs-elo/），純 HTML／JS，計算邏輯要和 `src/` 一致 |
+| `make_fifa.py` | 網站的國家隊延伸：調參並產生 `docs/fifa.json`；不屬於英超專題的正式分析 |
 | `make_site.py` | 產生 `docs/model.json`（各季末 Elo 評分＋凍結參數）；改了 `src/` 的模型就要重跑 |
 
 ## Skills

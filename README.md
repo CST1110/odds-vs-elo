@@ -17,7 +17,8 @@ https://cst1110.github.io/odds-vs-elo/
 
 - **單場分析**：選主客隊、輸入三個賠率，看去抽成的市場機率和 Elo 模型機率；填入賽果可算 Brier 與 log loss。
 - **整季比較**：上傳 football-data.co.uk 的英超 CSV，比較市場和 Elo 的準確度；示範按鈕會重算出專題測試期的數字。
-- 網站在 `docs/`，所有計算都在瀏覽器裡。它用的評分與參數在 `docs/model.json`，由 `python make_site.py` 產生。
+- **國家隊（FIFA）**：單場分析可切換成國家隊，可勾選中立場地。資料來自 martj42/international_results（CC0，存於 `data/fifa/`），沒有賠率，所以只提供 Elo 機率，不屬於專題的市場比較。
+- 網站在 `docs/`，所有計算都在瀏覽器裡。英超的評分與參數在 `docs/model.json`（`python make_site.py` 產生），國家隊的在 `docs/fifa.json`（`python make_fifa.py` 產生）。
 
 ## 重跑步驟
 

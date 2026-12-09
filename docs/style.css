@@ -38,6 +38,7 @@ select:focus, input:focus { outline: 2px solid var(--market); outline-offset: 1p
 .seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg label { flex-direction: row; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
 .seg label:has(input:checked) { border-color: var(--market); background: color-mix(in srgb, var(--market) 12%, transparent); }
+label.check { flex-direction: row; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink); }
 .hint { color: var(--muted); font-size: .85rem; margin: 6px 0 0; }
 .err { color: var(--bad); font-size: .9rem; margin: 8px 0 0; min-height: 1em; }
 .err:empty { display: none; }

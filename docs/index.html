@@ -9,9 +9,9 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <p class="eyebrow">英超 · 去抽成賠率 vs. Elo 模型</p>
+    <p class="eyebrow">英超・國家隊（FIFA） · 去抽成賠率 vs. Elo 模型</p>
     <h1>賠率比模型準嗎？分析工具</h1>
-    <p class="lede">輸入一場比賽的賠率，看市場和 Elo 模型各自給出的機率；或上傳一整季的賽果檔，比較兩者誰預測得準。所有計算都在你的瀏覽器裡完成，不會上傳任何資料。</p>
+    <p class="lede">英超與國家隊（FIFA）都能分析。輸入一場比賽的賠率，看市場和 Elo 模型各自給出的機率；或上傳一整季的賽果檔，比較兩者誰預測得準。所有計算都在你的瀏覽器裡完成，不會上傳任何資料。</p>
     <p class="warn" role="note">本網站是學術專題的展示，只比較機率準不準，不提供任何投注建議，也不得用於投注。</p>
   </div>
 </header>
@@ -29,10 +29,12 @@
   <div class="grid2">
     <form class="card" id="one-form" autocomplete="off">
       <h2>1. 輸入比賽</h2>
+      <label>分析對象<select id="league"><option value="epl">英超</option><option value="fifa">國家隊（FIFA）</option></select></label>
       <div class="row2">
         <label>主隊<select id="home"></select></label>
         <label>客隊<select id="away"></select></label>
       </div>
+      <label class="check" id="neutral-wrap" hidden><input type="checkbox" id="neutral" checked>中立場地（世界盃、洲際盃決賽圈多半是）</label>
       <p class="hint" id="rating-note"></p>
       <h3>十進位賠率（選填）</h3>
       <div class="row3">
@@ -61,7 +63,7 @@
 <section id="panel-batch" role="tabpanel" aria-labelledby="tab-batch" hidden>
   <div class="card">
     <h2>上傳賽季檔</h2>
-    <p class="hint">支援 <a href="https://www.football-data.co.uk/englandm.php" rel="noopener" target="_blank">football-data.co.uk</a> 的英超 CSV（一次可選多個檔，每個檔視為一季）。需要 <code>Date</code>、<code>HomeTeam</code>、<code>AwayTeam</code>、<code>FTR</code> 與所選的賠率欄位。還沒比的場次（沒有 FTR）只列出預測，不計分。</p>
+    <p class="hint">支援 <a href="https://www.football-data.co.uk/englandm.php" rel="noopener" target="_blank">football-data.co.uk</a> 的英超 CSV（一次可選多個檔，每個檔視為一季）。需要 <code>Date</code>、<code>HomeTeam</code>、<code>AwayTeam</code>、<code>FTR</code> 與所選的賠率欄位。還沒比的場次（沒有 FTR）只列出預測，不計分。國家隊沒有賠率資料，整季比較只支援英超。</p>
     <div class="row3">
       <label>起始評分<select id="snap"></select></label>
       <label>比較的賠率<select id="oddsset">
@@ -97,6 +99,8 @@
       <li><b>log loss</b>：實際結果那個機率取負對數，越低越準；很有把握卻猜錯會被重罰。</li>
       <li><b>命中率</b>：機率最高的結果猜中的比例。</li>
     </ul>
+    <h3>國家隊（FIFA）延伸</h3>
+    <p>國家隊賽果來自 <a href="https://github.com/martj42/international_results" rel="noopener" target="_blank">martj42/international_results</a>（CC0）。做法比照英超：2010–2017 年挑參數、1990–2017 年擬合平局模型後凍結：<span id="fifa-params"></span>這部分沒有賠率，不屬於專題的市場比較，只提供 Elo 機率。</p>
     <h3>專題結論（測試期 2022/23–2024/25，1140 場）</h3>
     <p>市場（Pinnacle 賽前）的 log loss 為 0.9484，Elo 模型為 0.9866；Elo 減市場 +0.0382，95% 信賴區間 +0.0243 到 +0.0513，市場比 Elo 準。按「整季比較」裡的示範按鈕，可以在瀏覽器裡重算出同樣的數字。</p>
     <h3>限制</h3>

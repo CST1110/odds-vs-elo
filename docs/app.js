@@ -12,7 +12,7 @@ const DEMO = ['E0_2223.csv', 'E0_2324.csv', 'E0_2425.csv'];
 const DEMO_URLS = (f) => ['../data/raw/' + f, 'https://raw.githubusercontent.com/CST1110/odds-vs-elo/main/data/raw/' + f];
 const NEW_TEAM = '__new__';
 
-let M = null; // docs/model.json
+let M = null, F = null; // docs/model.json（英超）、docs/fifa.json（國家隊）
 
 // ---------- 小工具 ----------
 const $ = (id) => document.getElementById(id);
@@ -34,8 +34,8 @@ const seasonText = (y) => `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
 
 // ---------- 模型（對照 Python） ----------
 const expit = (x) => 1 / (1 + Math.exp(-x));
-function eloProbs(d) { // src/draw_model.py predict
-  const [beta, c1, c2] = M.draw_model;
+function eloProbs(d, coef = M.draw_model) { // src/draw_model.py predict
+  const [beta, c1, c2] = coef;
   const away = expit(c1 - beta * d);
   const notHome = expit(c2 - beta * d);
   return [1 - notHome, notHome - away, away];
@@ -66,22 +66,32 @@ function promotedRating() {
   const rs = M.bottom_last_season.slice().sort().map((t) => snap[t]);
   return meanOf(rs);
 }
+const isFifa = () => $('league').value === 'fifa';
 function ratingOf(team) {
+  if (isFifa()) return F.ratings[team];
   return team === NEW_TEAM ? promotedRating() : M.snapshots[latestSeason()][team];
 }
-function teamLabel(t) { return t === NEW_TEAM ? '升級球隊（估計）' : t; }
+
+function fillTeams() {
+  const fifa = isFifa();
+  const r = fifa ? F.ratings : M.snapshots[latestSeason()];
+  const teams = Object.keys(r).sort((a, b) => r[b] - r[a]);
+  for (const id of ['home', 'away']) {
+    $(id).replaceChildren(...teams.map((t) => new Option(`${t}（${r[t].toFixed(0)}）`, t)));
+    if (!fifa) $(id).append(new Option(`升級球隊（估計，${promotedRating().toFixed(0)}）`, NEW_TEAM));
+  }
+  const [h, a] = fifa ? ['Argentina', 'France'] : ['Arsenal', 'Chelsea'];
+  $('home').value = teams.includes(h) ? h : teams[0];
+  $('away').value = teams.includes(a) ? a : teams[1];
+  $('neutral-wrap').hidden = !fifa;
+  $('rating-note').textContent = fifa
+    ? `括號內是 ${F.last_day} 為止的國家隊 Elo 評分（2022 年後有比賽的 ${teams.length} 隊）。國家隊資料沒有賠率，要和市場比較請自己輸入賠率。`
+    : `括號內是 ${seasonText(latestSeason())} 季末（${M.last_day[latestSeason()]}）的 Elo 評分。升級球隊用該季最後三名（${M.bottom_last_season.join('、')}）的平均評分估計。`;
+}
 
 function setupOne() {
-  const snap = M.snapshots[latestSeason()];
-  const teams = Object.keys(snap).sort((a, b) => snap[b] - snap[a]);
-  for (const id of ['home', 'away']) {
-    const sel = $(id);
-    for (const t of teams) sel.append(new Option(`${t}（${snap[t].toFixed(0)}）`, t));
-    sel.append(new Option(`升級球隊（估計，${promotedRating().toFixed(0)}）`, NEW_TEAM));
-  }
-  $('home').value = teams.includes('Arsenal') ? 'Arsenal' : teams[0];
-  $('away').value = teams.includes('Chelsea') ? 'Chelsea' : teams[1];
-  $('rating-note').textContent = `括號內是 ${seasonText(latestSeason())} 季末（${M.last_day[latestSeason()]}）的 Elo 評分。升級球隊用該季最後三名（${M.bottom_last_season.join('、')}）的平均評分估計。`;
+  $('league').addEventListener('change', fillTeams); // 先換隊伍清單，表單的 change 再重算
+  fillTeams();
   $('one-form').addEventListener('input', renderOne);
   $('one-form').addEventListener('change', renderOne);
   $('one-form').addEventListener('submit', (e) => e.preventDefault());
@@ -102,9 +112,11 @@ function renderOne() {
   out.replaceChildren();
   const home = $('home').value, away = $('away').value;
   if (home === away && home !== NEW_TEAM) { err.textContent = '主隊和客隊不能是同一隊。'; return; }
+  const fifa = isFifa();
+  const hfa = !fifa ? M.hfa : $('neutral').checked ? 0 : F.hfa;
   const rh = ratingOf(home), ra = ratingOf(away);
-  const d = rh + M.hfa - ra;
-  const pe = eloProbs(d);
+  const d = rh + hfa - ra;
+  const pe = eloProbs(d, fifa ? F.draw_model : M.draw_model);
 
   const raw = ['oh', 'od', 'oa'].map((id) => $(id).value.trim());
   const filled = raw.filter((v) => v !== '').length;
@@ -119,7 +131,7 @@ function renderOne() {
   const res = resVal === '' ? null : Number(resVal);
   const c = getComputedStyle(document.documentElement);
 
-  out.append(el('p', {class: 'hint'}, `評分差 d = ${rh.toFixed(1)} + 主場優勢 ${M.hfa} − ${ra.toFixed(1)} = ${d.toFixed(1)}`));
+  out.append(el('p', {class: 'hint'}, `評分差 d = ${rh.toFixed(1)} + 主場優勢 ${hfa} − ${ra.toFixed(1)} = ${d.toFixed(1)}`));
   const bars = el('div', {class: 'probs'}, probBar('Elo 模型', pe, c.getPropertyValue('--elo')));
   if (mkt) bars.append(probBar('市場（去抽成）', mkt.p, c.getPropertyValue('--market')));
   bars.append(el('div', {class: 'legend3'}, el('span', {}, '左：主勝'), el('span', {}, '中：平手'), el('span', {}, '右：客勝')));
@@ -410,14 +422,18 @@ function setupTabs() {
 (async function init() {
   setupTabs();
   try {
-    const r = await fetch('model.json');
-    if (!r.ok) throw new Error(r.status);
-    M = await r.json();
+    [M, F] = await Promise.all(['model.json', 'fifa.json'].map(async (f) => {
+      const r = await fetch(f);
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }));
   } catch (e) {
-    document.querySelector('main').prepend(el('p', {class: 'err'}, '模型檔 model.json 載入失敗，請重新整理頁面。'));
+    document.querySelector('main').prepend(el('p', {class: 'err'}, '模型檔 model.json／fifa.json 載入失敗，請重新整理頁面。'));
     return;
   }
   $('params').textContent = `K = ${M.k}、主場優勢 = ${M.hfa}、季間回歸 = ${M.alpha}`;
+  const t = F.test;
+  $('fifa-params').textContent = `K = ${F.k}（友誼賽減半）、主場優勢 = ${F.hfa}（中立場地為 0）。${t.from} 之後的 ${t.matches} 場測試期，Elo 的 log loss 為 ${t.elo_log_loss}，歷史比例為 ${t.base_log_loss}，各 1/3 為 ${t.uniform_log_loss}；命中率 ${pct(t.elo_hit_rate)}。`;
   setupOne();
   setupBatch();
 })();
