@@ -2,7 +2,14 @@
 
 比較英超的博彩賠率（去抽成後的隱含機率）與 Elo 模型，看誰預測賽果比較準。本專題為學術研究，不鼓勵、也不得以任何形式投注。
 
-結果請看 [outputs/summary.md](outputs/summary.md)，規格請看 [PRD.md](PRD.md)。
+結果請看 [outputs/summary.md](outputs/summary.md)。
+
+| 項目 | 連結 |
+| --- | --- |
+| PRD（專題規格） | [PRD.md](PRD.md) |
+| CLAUDE.md（給 AI 的專題守則） | [CLAUDE.md](CLAUDE.md) |
+| Skills | [交作業前自檢 submit-check](.claude/skills/submit-check/SKILL.md)、[結果問答 explain-results](.claude/skills/explain-results/SKILL.md) |
+| 分析網站 | https://cst1110.github.io/odds-vs-elo/ |
 
 ## 分析網站
 
